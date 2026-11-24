@@ -1,0 +1,128 @@
+
+current_user = None
+
+def send_email():
+ 
+    with open("users detail.txt", "r") as file:
+        users = file.readlines()
+        recipient_email = input("Enter the recipient's email: ")
+        recipient_found = False
+        for user in users:
+            user_details = user.strip().split(",")
+            if len(user_details) == 3:
+                _, _, email = user_details
+            
+                if email == current_user:
+                        print("You cannot send an email to yourself. Please enter a different recipient email.")
+                        return
+                elif email == recipient_email:
+                        recipient_found = True
+                        break
+                if not recipient_found:
+                  print("Recipient email not found. Please check the email address and try again.")
+                  return
+    
+    Subject = input("Enter the subject of the email:")
+    Message = input("Enter the message:")
+
+    print(f"Email sent successfully! to {recipient_email}")
+    
+    with open("email logs.txt", "a") as file:
+        file.write(f"{current_user},{recipient_email},{Subject},{Message}\n")
+
+
+def view_inbox():
+
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+    found = False
+    for email in emails:
+        email_details = email.strip().split(",")
+        if len(email_details) == 4:
+            from_email = email_details[0]
+            to_email = email_details[1]
+            subject = email_details[2]
+            message = email_details[3]
+            if to_email == current_user:
+                found = True
+                print("From:", from_email)
+                print("Subject:", subject)
+                print("Message:", message)
+                print("------------------------")
+
+    if not found:
+        print("No emails found in your inbox.")
+
+def view_sent():
+    
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+        found = False
+    for email in emails:
+        email_details = email.strip().split(",")
+        if len(email_details) == 4:
+            from_email = email_details[0]
+            to_email = email_details[1]
+            subject = email_details[2]
+            message = email_details[3]
+
+        if from_email == current_user:
+                print("To:", to_email)
+                print("Subject:", subject)
+                print("Message:", message)
+                print("------------------------")
+                found = True
+    if not found:
+        print("No sent emails found.")
+
+
+def search_emails():
+    search_term = input("Enter the search term: ")
+    found = False
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+    for email in emails:
+        email_details = email.strip().split(",")
+        if len(email_details) == 4:
+            from_email = email_details[0]
+            to_email = email_details[1]
+            subject = email_details[2]
+            message = email_details[3]
+
+        if (from_email == current_user or to_email == current_user) and (search_term.lower() in subject.lower() or search_term.lower() in message.lower()):
+                print("From:", from_email)
+                print("To:", to_email)
+                print("Subject:", subject)
+                print("Message:", message)
+                print("------------------------")
+                found = True
+    if not found:
+        print("No emails found matching the search term.")
+
+def delete_email():
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+
+    email_to_delete = input("Enter the subject of the email you want to delete: ")
+    found = False
+    updated_emails = []
+    for email in emails:
+        email_details = email.strip().split(",")
+        if len(email_details) == 4:
+            from_email = email_details[0]
+            to_email = email_details[1]
+            subject = email_details[2]
+            message = email_details[3]
+
+            if subject == email_to_delete and (from_email == current_user or to_email == current_user):
+                found = True
+                continue  # Skip adding this email to the updated list
+            else:
+                updated_emails.append(email)
+
+    if found:
+        with open("email logs.txt", "w") as file:
+            file.writelines(updated_emails)
+        print("Email deleted successfully.")
+    else:
+        print("Email not found or you don't have permission to delete it.")

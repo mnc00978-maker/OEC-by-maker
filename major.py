@@ -9,7 +9,7 @@ while True:
 
     print("1. Register")
     print("2. Login")
-    print("3. Exit")
+    print("3. Exit")  
 
     choice = input("enter your choice : ")
 
@@ -61,3 +61,5 @@ while True:
         break
     else:
         print("Invalid choice. Please try again.")
+
+print ("git testing")

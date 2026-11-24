@@ -1,7 +1,7 @@
 def R_U():
-    name = input("Enter your name : ")
-    password = input("Enter your password : ")
-    email = input("Enter your email : ")
+    name = input("Enter your name : ").strip()
+    password = input("Enter your password : ").strip()
+    email = input("Enter your email : ").strip().lower()
 
     try:
         with open("users detail.txt", "r") as file:
@@ -25,8 +25,8 @@ def R_U():
 
 def L():
     while True:
-        email = input("Enter your email : ")
-        password = input("Enter your password : ")
+        email = input("Enter your email : ").strip().lower()
+        password = input("Enter your password : ").strip()
 
         with open("users detail.txt", "r") as file:
             users = file.readlines()

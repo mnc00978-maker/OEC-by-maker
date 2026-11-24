@@ -5,7 +5,7 @@ def send_email():
  
     with open("users detail.txt", "r") as file:
         users = file.readlines()
-        recipient_email = input("Enter the recipient's email: ")
+        recipient_email = input("Enter the recipient's email: ").strip().lower()
         recipient_found = False
         for user in users:
             user_details = user.strip().split(",")
@@ -103,7 +103,7 @@ def delete_email():
     with open("email logs.txt", "r") as file:
         emails = file.readlines()
 
-    email_to_delete = input("Enter the subject of the email you want to delete: ")
+    email_to_delete = input("Enter the subject of the email you want to delete: ").strip()
     found = False
     updated_emails = []
     for email in emails:

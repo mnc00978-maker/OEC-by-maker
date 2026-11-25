@@ -1,5 +1,6 @@
 
 current_user = None
+from datetime import datetime
 
 def send_email():
  
@@ -18,17 +19,18 @@ def send_email():
                 elif email == recipient_email:
                         recipient_found = True
                         break
-                if not recipient_found:
-                  print("Recipient email not found. Please check the email address and try again.")
-                  return
+        if not recipient_found:
+         print("Recipient email not found. Please check the email address and try again.")
+         return
     
     Subject = input("Enter the subject of the email:")
     Message = input("Enter the message:")
+    timestamp = datetime.now().strftime("%d-%m-%Y %I:%M %p")
 
     print(f"Email sent successfully! to {recipient_email}")
     
     with open("email logs.txt", "a") as file:
-        file.write(f"{current_user},{recipient_email},{Subject},{Message}\n")
+        file.write(f"{current_user},{recipient_email},{Subject},{Message},{timestamp}\n")
 
 
 def view_inbox():
@@ -38,16 +40,18 @@ def view_inbox():
     found = False
     for email in emails:
         email_details = email.strip().split(",")
-        if len(email_details) == 4:
+        if len(email_details) == 5:
             from_email = email_details[0]
             to_email = email_details[1]
             subject = email_details[2]
             message = email_details[3]
+            timestamp = email_details[4]
             if to_email == current_user:
                 found = True
                 print("From:", from_email)
                 print("Subject:", subject)
                 print("Message:", message)
+                print("Timestamp:", timestamp)
                 print("------------------------")
 
     if not found:
@@ -60,16 +64,18 @@ def view_sent():
         found = False
     for email in emails:
         email_details = email.strip().split(",")
-        if len(email_details) == 4:
+        if len(email_details) == 5:
             from_email = email_details[0]
             to_email = email_details[1]
             subject = email_details[2]
             message = email_details[3]
+            timestamp = email_details[4]
 
         if from_email == current_user:
                 print("To:", to_email)
                 print("Subject:", subject)
                 print("Message:", message)
+                print("Timestamp:", timestamp)
                 print("------------------------")
                 found = True
     if not found:
@@ -83,17 +89,19 @@ def search_emails():
         emails = file.readlines()
     for email in emails:
         email_details = email.strip().split(",")
-        if len(email_details) == 4:
+        if len(email_details) == 5:
             from_email = email_details[0]
             to_email = email_details[1]
             subject = email_details[2]
             message = email_details[3]
+            timestamp = email_details[4]
 
         if (from_email == current_user or to_email == current_user) and (search_term.lower() in subject.lower() or search_term.lower() in message.lower()):
                 print("From:", from_email)
                 print("To:", to_email)
                 print("Subject:", subject)
                 print("Message:", message)
+                print("Timestamp:", timestamp)
                 print("------------------------")
                 found = True
     if not found:
@@ -108,11 +116,12 @@ def delete_email():
     updated_emails = []
     for email in emails:
         email_details = email.strip().split(",")
-        if len(email_details) == 4:
+        if len(email_details) == 5:
             from_email = email_details[0]
             to_email = email_details[1]
             subject = email_details[2]
             message = email_details[3]
+            timestamp = email_details[4]
 
             if subject == email_to_delete and (from_email == current_user or to_email == current_user):
                 found = True

@@ -1,4 +1,3 @@
-rahul@gmail.com,mohit@gmail.com,greetings, HAPPY BIRTHDAY BRO I'm comming for party
-mohit@gmail.com,naresh54@gmail.com,party vote,Bro are you comming in rahul's party?
-mohit@gmail.com,naresh54@gmail.com,,what's up bro?
-mohit@gmail.com,naresh54@gmail.com,GANTUE,
+2,mohit@gmail.com,naresh54@gmail.com,Hello,Test Message,13-11-2026 09:20 PM
+3,naresh54@gmail.com,mohit@gmail.com,Reply,Hello Mohit,13-11-2026 09:25 PM
+4,fizi@gmail.com,mohit@gmail.com,netfine,netfine got blocked,26-11-2026 07:53 PM

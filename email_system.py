@@ -10,11 +10,9 @@ def send_email():
             emails = file.readlines()
             for email in emails:
                     email_details = email.strip().split(",") 
-
-            current_id = int(email_details[0])
-
-            if current_id > highest_id:
-             highest_id = current_id
+                    current_id = int(email_details[0])
+                    if current_id > highest_id:
+                     highest_id = current_id
 
 
     with open("users detail.txt", "r") as file:

@@ -34,7 +34,8 @@ while True:
                 print("3. View Sent Emails")
                 print("4. Search Emails")
                 print("5. Delete Email")
-                print("6. Logout")
+                print("6. Mark As Read")
+                print("7. Logout")
 
                 email_choice = input("Enter your choice: ")
 
@@ -49,6 +50,8 @@ while True:
                 elif email_choice == "5":
                     es.delete_email()
                 elif email_choice == "6":
+                    es.MAR()
+                elif email_choice == "7":
                     es.current_user = None
                     print("Logging out...")
                     break

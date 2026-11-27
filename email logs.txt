@@ -1,3 +1,4 @@
-2,mohit@gmail.com,naresh54@gmail.com,Hello,Test Message,13-11-2026 09:20 PM
-3,naresh54@gmail.com,mohit@gmail.com,Reply,Hello Mohit,13-11-2026 09:25 PM
-4,fizi@gmail.com,mohit@gmail.com,netfine,netfine got blocked,26-11-2026 07:53 PM
+2,Unread,mohit@gmail.com,naresh54@gmail.com,Hello,Test Message,13-11-2026 09:20 PM
+3,Read,naresh54@gmail.com,mohit@gmail.com,Reply,Hello Mohit,13-11-2026 09:25 PM
+4,Unread,fizi@gmail.com,mohit@gmail.com,netfine,netfine got blocked,26-11-2026 07:53 PM
+5,Unread,fizi@gmail.com,mohit@gmail.com,does read worked?,is it working or not please reply!,28-11-2026 12:11 AM

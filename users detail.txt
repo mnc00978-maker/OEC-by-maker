@@ -1,4 +1,4 @@
 Naresh,naresh@1254,naresh54@gmail.com
 mohit,moHit221,mohit@gmail.com
 rahul,RAhul471,rahu00@gmail.com
-fizz,fi555,fizi@gmail.com
+fizz,fizz5,fizi@gmail.com

@@ -235,40 +235,113 @@ def MEAR():
 def CP():
 
 
+        with open("users detail.txt", "r") as file:
+            users = file.readlines()
+            password = input("Enter your password: ").strip()
+
+            
+            password_change = False
+
+            updated_users = []
+            for user in users:
+                user_details = user.strip().split(",")
+                if len(user_details) == 3:
+                    
+                    name = user_details[0]
+                    email_id = user_details[2]
+                    old_password = user_details[1]
+    
+                    if(email_id == current_user): 
+                     if password == old_password: 
+                       while True:
+                        new_password = input("Enter New Password: ").strip()
+                        cnf_password = input("Confirm New Password: ").strip()
+    
+                        if (new_password == cnf_password):
+                            user_details[1] = new_password
+                            updated_users.append(f"{name},{user_details[1]},{email_id}\n")
+                            password_change = True
+                            break
+                        else:
+                            print("New password doesn't match , try again!")
+                            continue
+                     else:
+                      print("Password Invalid")
+                     continue
+
+                updated_users.append(user)
+                
+        if password_change:
+            with open("users detail.txt", "w") as file:
+             file.writelines(updated_users)
+             print(" Password changed successfully.")
+
+def DA():
+    global current_user
+
     with open("users detail.txt", "r") as file:
         users = file.readlines()
-        password = input("Enter your password: ").strip()
 
-        found = False
-        updated_users = []
-        for user in users:
-            user_details = user.strip().split(",")
-            if len(user_details) == 3:
-                
-                name = user_details[0]
-                email_id = user_details[2]
-                old_password = user_details[1]
+    user_to_delete = input("Enter your password: ").strip()
+    password_verified = False
+    updated_users = []
 
-                
-                if password == old_password and (email_id == current_user):
+    for user in users:
+        user_details = user.strip().split(",")
+        if len(user_details) == 3:
+            email_id = user_details[2]
+            user_password = user_details[1]
 
-                    new_password = input("Enter New Password: ").strip()
-                    cnf_password = input("Confirm New Password: ").strip()
+            if email_id == current_user:
+                if user_password != user_to_delete:
+                    updated_users.append(user)
+                    continue
 
-                    if (new_password == cnf_password):
-                        user_details[1] = new_password
-                        updated_users.append(f"{name},{user_details[1]},{email_id}\n")
-                        found = True
-                        continue
-                    elif(new_password != cnf_password):
-                        print("new password didn't match the confirm password")
-                        continue
-                else:
-                 
-                 updated_users.append(user)
-    if found:
+                password_verified = True
+                confirmation = input("Type DELETE to confirm deletion: ").strip()
+                if confirmation != "DELETE":
+                    print("Deletion cancelled. Try again.")
+                    updated_users.append(user)
+                    continue
+
+                DUE()
+                continue
+
+        updated_users.append(user)
+
+    if password_verified and confirmation == "DELETE":
         with open("users detail.txt", "w") as file:
             file.writelines(updated_users)
-        print(" Password changed successfully.")
-    if not found: 
-     print("Your password is invalid , Try Again!.")
+        print("User deleted successfully.")
+        current_user = None
+        return True
+
+    if not password_verified:
+        print("User not found or password didn't match.")
+    return False
+
+
+def DUE():
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+
+    deleted_count = 0
+    updated_emails = []
+
+    for email in emails:
+        email_details = email.strip().split(",")
+        if len(email_details) == 7:
+            from_email = email_details[2]
+            to_email = email_details[3]
+
+            if from_email == current_user or to_email == current_user:
+                deleted_count += 1
+                continue
+
+        updated_emails.append(email)
+
+    with open("email logs.txt", "w") as file:
+        file.writelines(updated_emails)
+
+    return deleted_count
+            

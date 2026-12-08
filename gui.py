@@ -10,15 +10,16 @@ USERS_FILE = Path(__file__).with_name("users detail.txt")
 EMAILS_FILE = Path(__file__).with_name("email logs.txt")
 
 COLORS = {
-    "background": "#F7F2EA",
-    "surface": "#FFFCF8",
-    "surface_alt": "#F0E7DF",
-    "burgundy": "#5B1832",
-    "burgundy_dark": "#3D1023",
-    "burgundy_light": "#7D304A",
-    "text": "#30252A",
-    "muted": "#786B70",
-    "border": "#E2D6D0",
+    "background": "#F5F3F0",
+    "surface": "#FFFFFF",
+    "surface_alt": "#F2ECE8",
+    "burgundy": "#54263D",
+    "burgundy_dark": "#321727",
+    "burgundy_light": "#75435D",
+    "accent": "#D9AE78",
+    "text": "#2D252B",
+    "muted": "#766B72",
+    "border": "#E7DED9",
     "white": "#FFFFFF",
     "success": "#42634D",
     "danger": "#9B3945",
@@ -73,17 +74,23 @@ class EmailClient:
             background=COLORS["surface"],
             fieldbackground=COLORS["surface"],
             foreground=COLORS["text"],
-            rowheight=34,
+            rowheight=38,
             borderwidth=0,
             font=("Segoe UI", 10),
+            relief="flat",
         )
         style.configure(
             "Treeview.Heading",
             background=COLORS["surface_alt"],
-            foreground=COLORS["burgundy"],
+            foreground=COLORS["muted"],
             font=("Segoe UI", 9, "bold"),
-            padding=(8, 9),
+            padding=(10, 11),
             relief="flat",
+        )
+        style.map(
+            "Treeview.Heading",
+            background=[("active", COLORS["surface_alt"])],
+            foreground=[("active", COLORS["burgundy"])],
         )
         style.map(
             "Treeview",
@@ -108,10 +115,10 @@ class EmailClient:
             "primary": (COLORS["burgundy"], COLORS["white"], COLORS["burgundy_light"]),
             "secondary": (COLORS["surface_alt"], COLORS["burgundy"], "#E6D8D1"),
             "danger": (COLORS["danger"], COLORS["white"], "#7D2935"),
-            "sidebar": (COLORS["burgundy"], "#EDE0E3", COLORS["burgundy_light"]),
+            "sidebar": (COLORS["burgundy_dark"], "#E6D9DF", COLORS["burgundy_light"]),
         }
         background, foreground, active = styles[style]
-        return tk.Button(
+        button = tk.Button(
             parent,
             text=text,
             command=command,
@@ -127,6 +134,17 @@ class EmailClient:
             pady=9,
             **kwargs,
         )
+        button._normal_background = background
+        button._hover_background = active
+        button.bind(
+            "<Enter>",
+            lambda _event: button.configure(bg=button._hover_background),
+        )
+        button.bind(
+            "<Leave>",
+            lambda _event: button.configure(bg=button._normal_background),
+        )
+        return button
 
     def label(self, parent, text, **kwargs):
         return tk.Label(
@@ -138,53 +156,142 @@ class EmailClient:
             **kwargs,
         )
 
+    def brand_panel(self, parent, title, description):
+        panel = tk.Frame(parent, bg=COLORS["burgundy_dark"], padx=38, pady=34)
+        panel.pack(side="left", fill="both", expand=True)
+        brand = tk.Frame(panel, bg=COLORS["burgundy_dark"])
+        brand.pack(anchor="w")
+        mark = tk.Canvas(
+            brand, width=42, height=42, bg=COLORS["burgundy_dark"],
+            highlightthickness=0,
+        )
+        mark.pack(side="left", padx=(0, 12))
+        mark.create_rectangle(6, 9, 36, 32, outline=COLORS["accent"], width=2)
+        mark.create_line(7, 11, 21, 22, 35, 11, fill=COLORS["accent"], width=2)
+        self.label(
+            brand, "OFFLINE MAIL", bg=COLORS["burgundy_dark"],
+            fg=COLORS["white"], font=("Segoe UI", 12, "bold"),
+        ).pack(side="left")
+
+        self.label(
+            panel, title, bg=COLORS["burgundy_dark"], fg=COLORS["white"],
+            font=("Segoe UI", 29, "bold"), justify="left", wraplength=430,
+        ).pack(anchor="w", pady=(48, 12))
+        self.label(
+            panel, description, bg=COLORS["burgundy_dark"], fg="#D9C9D0",
+            font=("Segoe UI", 11), justify="left", wraplength=390,
+        ).pack(anchor="w")
+
+        artwork = tk.Canvas(
+            panel, height=190, bg=COLORS["burgundy_dark"], highlightthickness=0,
+        )
+        artwork.pack(fill="x", expand=True, pady=(18, 8))
+
+        def draw_art(event):
+            artwork.delete("all")
+            center = event.width / 2
+            artwork.create_oval(
+                center - 85, 10, center + 85, 180,
+                fill="#442037", outline="",
+            )
+            artwork.create_oval(
+                center - 62, 33, center + 62, 157,
+                fill=COLORS["burgundy"], outline="",
+            )
+            artwork.create_rectangle(
+                center - 53, 68, center + 53, 137,
+                fill=COLORS["surface"], outline="",
+            )
+            artwork.create_polygon(
+                center - 53, 70, center, 111, center + 53, 70,
+                fill="#F2ECE8", outline="",
+            )
+            artwork.create_line(
+                center - 53, 136, center - 17, 103,
+                fill=COLORS["border"], width=2,
+            )
+            artwork.create_line(
+                center + 53, 136, center + 17, 103,
+                fill=COLORS["border"], width=2,
+            )
+            artwork.create_oval(
+                center + 37, 45, center + 57, 65,
+                fill=COLORS["accent"], outline=COLORS["burgundy_dark"], width=3,
+            )
+
+        artwork.bind("<Configure>", draw_art)
+        self.label(
+            panel, "PRIVATE BY DESIGN   ·   STORED LOCALLY",
+            bg=COLORS["burgundy_dark"], fg="#D9C9D0",
+            font=("Segoe UI", 8, "bold"),
+        ).pack(anchor="w")
+
     def show_home(self):
         self.user_email = None
         self.page = "home"
         self.clear()
-        frame = tk.Frame(self.root, bg=COLORS["background"])
+        frame = tk.Frame(self.root, bg=COLORS["background"], padx=24, pady=24)
         frame.pack(fill="both", expand=True)
+        self.brand_panel(
+            frame,
+            "Your inbox,\non your terms.",
+            "A simple, private email client that works locally. No cloud, no noise — just your mail.",
+        )
 
-        card = tk.Frame(frame, bg=COLORS["surface"], padx=62, pady=48)
-        card.place(relx=0.5, rely=0.5, anchor="center")
+        card = tk.Frame(
+            frame, bg=COLORS["surface"], padx=32, pady=34,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
+        card.pack(side="right", fill="y", padx=(20, 0))
         self.label(
-            card,
-            "OFFLINE MAIL",
-            bg=COLORS["surface"],
-            fg=COLORS["burgundy"],
-            font=("Segoe UI", 12, "bold"),
-        ).pack()
+            card, "WELCOME", bg=COLORS["surface"], fg=COLORS["burgundy"],
+            font=("Segoe UI", 9, "bold"),
+        ).pack(anchor="w")
         self.label(
-            card,
-            "Your inbox, on your terms.",
-            bg=COLORS["surface"],
-            font=("Segoe UI", 25, "bold"),
-            pady=14,
-        ).pack()
+            card, "Mail, made\npersonal.", bg=COLORS["surface"],
+            font=("Segoe UI", 23, "bold"), justify="left",
+        ).pack(anchor="w", pady=(10, 8))
         self.label(
-            card,
-            "A simple, private email client that works locally.",
-            bg=COLORS["surface"],
-            fg=COLORS["muted"],
-            font=("Segoe UI", 11),
-        ).pack(pady=(0, 25))
-        self.button(card, "Log in", self.show_login, width=28).pack(pady=5)
-        self.button(card, "Create an account", self.open_registration, "secondary", width=28).pack(pady=5)
-        self.button(card, "Exit", self.root.destroy, "secondary", width=28).pack(pady=(5, 0))
+            card, "Your messages stay right here on your device.",
+            bg=COLORS["surface"], fg=COLORS["muted"], wraplength=235,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 26))
+        self.button(card, "Log in", self.show_login, width=25).pack(fill="x", pady=5)
+        self.button(
+            card, "Create an account", self.open_registration, "secondary", width=25,
+        ).pack(fill="x", pady=5)
+        self.button(card, "Exit", self.root.destroy, "secondary", width=25).pack(
+            fill="x", pady=(5, 0),
+        )
 
     def show_login(self):
         self.page = "login"
         self.clear()
-        frame = tk.Frame(self.root, bg=COLORS["background"], padx=40, pady=35)
+        frame = tk.Frame(self.root, bg=COLORS["background"], padx=24, pady=24)
         frame.pack(fill="both", expand=True)
-        self.button(frame, "← Back", self.show_home, "secondary").pack(anchor="nw")
-        card = tk.Frame(frame, bg=COLORS["surface"], padx=48, pady=38)
-        card.place(relx=0.5, rely=0.52, anchor="center")
+        self.brand_panel(
+            frame, "A calmer\nkind of inbox.",
+            "Pick up where you left off. Your offline mailbox is ready when you are.",
+        )
+        form_side = tk.Frame(frame, bg=COLORS["background"], padx=25)
+        form_side.pack(side="right", fill="both", expand=True)
+        self.button(form_side, "←  Back", self.show_home, "secondary").pack(
+            anchor="ne", pady=(6, 20),
+        )
+        card = tk.Frame(
+            form_side, bg=COLORS["surface"], padx=30, pady=32,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
+        card.pack(expand=True)
 
-        self.label(card, "Welcome back", bg=COLORS["surface"], fg=COLORS["burgundy"],
-                   font=("Segoe UI", 23, "bold")).pack(anchor="w")
-        self.label(card, "Log in to your offline mailbox.", bg=COLORS["surface"],
-                   fg=COLORS["muted"]).pack(anchor="w", pady=(4, 22))
+        self.label(
+            card, "Welcome back", bg=COLORS["surface"], fg=COLORS["burgundy"],
+            font=("Segoe UI", 23, "bold"),
+        ).pack(anchor="w")
+        self.label(
+            card, "Log in to your offline mailbox.", bg=COLORS["surface"],
+            fg=COLORS["muted"],
+        ).pack(anchor="w", pady=(4, 22))
         email = self.add_field(card, "Email")
         password = self.add_field(card, "Password", show="*")
 
@@ -230,7 +337,10 @@ class EmailClient:
         dialog.transient(self.root)
         dialog.grab_set()
 
-        card = tk.Frame(dialog, bg=COLORS["surface"], padx=34, pady=28)
+        card = tk.Frame(
+            dialog, bg=COLORS["surface"], padx=34, pady=28,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         card.pack(fill="both", expand=True, padx=22, pady=22)
         self.label(card, "Create your account", bg=COLORS["surface"], fg=COLORS["burgundy"],
                    font=("Segoe UI", 19, "bold")).pack(anchor="w", pady=(0, 20))
@@ -277,15 +387,16 @@ class EmailClient:
     def show_dashboard(self):
         self.page = "dashboard"
         self.clear()
+        self.nav_buttons = {}
         shell = tk.Frame(self.root, bg=COLORS["background"])
         shell.pack(fill="both", expand=True)
-        sidebar = tk.Frame(shell, bg=COLORS["burgundy"], width=220)
+        sidebar = tk.Frame(shell, bg=COLORS["burgundy_dark"], width=220)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        self.label(sidebar, "OFFLINE MAIL", bg=COLORS["burgundy"], fg=COLORS["white"],
+        self.label(sidebar, "OFFLINE MAIL", bg=COLORS["burgundy_dark"], fg=COLORS["white"],
                    font=("Segoe UI", 15, "bold")).pack(anchor="w", padx=23, pady=(28, 4))
-        self.label(sidebar, self.user_email, bg=COLORS["burgundy"], fg="#D9C1CA",
+        self.label(sidebar, self.user_email, bg=COLORS["burgundy_dark"], fg="#D9C1CA",
                    font=("Segoe UI", 9), wraplength=175).pack(anchor="w", padx=23, pady=(0, 28))
         for text, command in (
             ("Overview", self.show_dashboard),
@@ -294,16 +405,35 @@ class EmailClient:
             ("Search", lambda: self.show_mailbox("search")),
             ("Settings", self.show_settings),
         ):
-            self.button(sidebar, text, command, "sidebar", anchor="w", width=21).pack(
-                fill="x", padx=12, pady=3
+            nav_button = self.button(
+                sidebar, text, command, "sidebar", anchor="w", width=21,
             )
+            nav_button.pack(fill="x", padx=12, pady=3)
+            self.nav_buttons[text] = nav_button
         self.button(sidebar, "Log out", self.show_home, "sidebar", anchor="w", width=21).pack(
             side="bottom", fill="x", padx=12, pady=18
         )
+        self.update_navigation()
 
         self.content = tk.Frame(shell, bg=COLORS["background"], padx=34, pady=28)
         self.content.pack(side="left", fill="both", expand=True)
         self.render_overview()
+
+    def update_navigation(self):
+        active = {
+            "dashboard": "Overview",
+            "inbox": "Inbox",
+            "sent": "Sent",
+            "search": "Search",
+            "settings": "Settings",
+        }.get(self.page)
+        for label, button in self.nav_buttons.items():
+            selected = label == active
+            background = COLORS["burgundy_light"] if selected else COLORS["burgundy_dark"]
+            foreground = COLORS["white"] if selected else "#E6D9DF"
+            button.configure(bg=background, fg=foreground, activeforeground=foreground)
+            button._normal_background = background
+            button._hover_background = COLORS["burgundy_light"]
 
     def clear_content(self):
         for child in self.content.winfo_children():
@@ -333,13 +463,19 @@ class EmailClient:
             ("Read", read_count),
             ("Sent", sent_count),
         ):
-            card = tk.Frame(cards, bg=COLORS["surface"], padx=22, pady=18)
+            card = tk.Frame(
+                cards, bg=COLORS["surface"], padx=22, pady=18,
+                highlightbackground=COLORS["border"], highlightthickness=1,
+            )
             card.pack(side="left", fill="x", expand=True, padx=(0, 12))
             self.label(card, title, bg=COLORS["surface"], fg=COLORS["muted"]).pack(anchor="w")
             self.label(card, str(value), bg=COLORS["surface"], fg=COLORS["burgundy"],
                        font=("Segoe UI", 24, "bold")).pack(anchor="w", pady=(5, 0))
 
-        quick = tk.Frame(self.content, bg=COLORS["surface"], padx=22, pady=20)
+        quick = tk.Frame(
+            self.content, bg=COLORS["surface"], padx=22, pady=20,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         quick.pack(fill="x")
         self.label(quick, "Quick actions", bg=COLORS["surface"], fg=COLORS["burgundy"],
                    font=("Segoe UI", 13, "bold")).pack(anchor="w", pady=(0, 12))
@@ -360,7 +496,10 @@ class EmailClient:
 
     def render_table(self, parent, emails, height=10, compact=False):
         columns = ("status", "direction", "subject", "contact", "date")
-        table_frame = tk.Frame(parent, bg=COLORS["surface"])
+        table_frame = tk.Frame(
+            parent, bg=COLORS["surface"],
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         table_frame.pack(fill="both", expand=not compact)
         tree = ttk.Treeview(table_frame, columns=columns, show="headings", height=height,
                             selectmode="browse")
@@ -379,16 +518,21 @@ class EmailClient:
         tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         tree.tag_configure("unread", foreground=COLORS["burgundy"], font=("Segoe UI", 10, "bold"))
-        for mail in emails:
+        tree.tag_configure("row_even", background=COLORS["surface"])
+        tree.tag_configure("row_odd", background=COLORS["surface_alt"])
+        for index, mail in enumerate(emails):
             is_sent = mail["sender"].lower() == self.user_email
             contact = mail["recipient"] if is_sent else mail["sender"]
             direction = "Sent" if is_sent else "Inbox"
+            tags = ["row_even" if index % 2 == 0 else "row_odd"]
+            if mail["status"].lower() != "read" and not is_sent:
+                tags.append("unread")
             tree.insert(
                 "",
                 "end",
                 iid=mail["id"],
                 values=(mail["status"], direction, mail["subject"], contact, mail["timestamp"]),
-                tags=("unread",) if mail["status"].lower() != "read" and not is_sent else (),
+                tags=tuple(tags),
             )
         if not emails:
             tree.insert("", "end", iid="empty", values=("", "", "No emails to show", "", ""))
@@ -396,6 +540,7 @@ class EmailClient:
 
     def show_mailbox(self, mode, search=""):
         self.page = mode
+        self.update_navigation()
         self.clear_content()
         titles = {"inbox": ("Inbox", "Mail sent to your account."),
                   "sent": ("Sent", "Messages you have sent."),
@@ -433,7 +578,10 @@ class EmailClient:
         self.visible_emails = emails
         tree = self.render_table(self.content, emails, height=8)
 
-        detail = tk.Frame(self.content, bg=COLORS["surface"], padx=16, pady=12)
+        detail = tk.Frame(
+            self.content, bg=COLORS["surface"], padx=16, pady=12,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         detail.pack(fill="x", pady=(12, 0))
         details_text = tk.Text(
             detail,
@@ -563,7 +711,10 @@ class EmailClient:
         dialog.transient(self.root)
         dialog.grab_set()
 
-        form = tk.Frame(dialog, bg=COLORS["surface"], padx=26, pady=22)
+        form = tk.Frame(
+            dialog, bg=COLORS["surface"], padx=26, pady=22,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         form.pack(fill="both", expand=True, padx=18, pady=18)
         self.label(form, "New message", bg=COLORS["surface"], fg=COLORS["burgundy"],
                    font=("Segoe UI", 19, "bold")).pack(anchor="w", pady=(0, 16))
@@ -629,9 +780,13 @@ class EmailClient:
 
     def show_settings(self):
         self.page = "settings"
+        self.update_navigation()
         self.clear_content()
         self.heading("Settings", "Manage your account.")
-        password_card = tk.Frame(self.content, bg=COLORS["surface"], padx=22, pady=20)
+        password_card = tk.Frame(
+            self.content, bg=COLORS["surface"], padx=22, pady=20,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         password_card.pack(fill="x", pady=(0, 14))
         self.label(password_card, "Change password", bg=COLORS["surface"],
                    fg=COLORS["burgundy"], font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(0, 14))
@@ -641,7 +796,10 @@ class EmailClient:
         self.button(password_card, "Update password", lambda: self.change_password(
             current.get(), new.get(), confirm.get())).pack(anchor="w")
 
-        delete_card = tk.Frame(self.content, bg=COLORS["surface"], padx=22, pady=20)
+        delete_card = tk.Frame(
+            self.content, bg=COLORS["surface"], padx=22, pady=20,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         delete_card.pack(fill="x")
         self.label(delete_card, "Delete account", bg=COLORS["surface"],
                    fg=COLORS["danger"], font=("Segoe UI", 14, "bold")).pack(anchor="w")
@@ -694,7 +852,10 @@ class EmailClient:
         dialog.configure(bg=COLORS["background"])
         dialog.transient(self.root)
         dialog.grab_set()
-        card = tk.Frame(dialog, bg=COLORS["surface"], padx=24, pady=22)
+        card = tk.Frame(
+            dialog, bg=COLORS["surface"], padx=24, pady=22,
+            highlightbackground=COLORS["border"], highlightthickness=1,
+        )
         card.pack(fill="both", expand=True, padx=16, pady=16)
         self.label(card, "Confirm account deletion", bg=COLORS["surface"],
                    fg=COLORS["danger"], font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(0, 12))

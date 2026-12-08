@@ -38,7 +38,8 @@ while True:
                 print("7. Mark All As Read")
                 print("8. Change Password")
                 print("9. Delete User")
-                print("10. Logout")
+                print("10. Statistic")
+                print("11. Logout")
 
                 email_choice = input("Enter your choice: ")
 
@@ -59,10 +60,10 @@ while True:
                 elif email_choice == "8":
                     es.CP()
                 elif email_choice == "9":
-                    if es.DA():
-                        print("Logging out...")
-                        break
+                    es.DA()
                 elif email_choice == "10":
+                    es.stat()
+                elif email_choice == "11":
                     es.current_user = None
                     print("Logging out...")
                     break

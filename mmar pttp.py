@@ -125,7 +125,7 @@ def DA():
      for user in users:
             user_details = user.strip().split(",")
             if len(user_details) == 3:
-
+                
                 email_id = user_details[2]
                 user_password = user_details[1]
                 

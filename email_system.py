@@ -1,6 +1,7 @@
 
 current_user = None
 from datetime import datetime
+from re import I
 
 def send_email():
 
@@ -345,3 +346,48 @@ def DUE():
 
     return deleted_count
             
+def stat():
+  
+ 
+    Inbox_count = 0
+    Sent_count = 0
+    Read_count = 0
+    Unread_count = 0
+
+    with open("email logs.txt", "r") as file:
+        emails = file.readlines()
+
+    for email in emails:
+                email_details = email.strip().split(",")
+                if len(email_details) == 7:
+                    email_id = email_details[0]
+                    status = email_details[1]
+                    from_email = email_details[2]
+                    to_email = email_details[3]
+                    Subject = email_details[4]
+                    Message = email_details[5]
+                    timestamp = email_details[6]
+
+                if to_email == current_user:
+                    Inbox_count += 1
+                if from_email == current_user:
+                    Sent_count += 1
+                if status == "Read" and to_email == current_user:
+                    Read_count += 1
+                if status == "Unread" and to_email == current_user:
+                    Unread_count += 1
+
+                Total_Emails = Read_count + Unread_count
+    print("==============statistic==============")
+    print("   ")
+    print(f"Total Emails: {Total_Emails}")
+    print("   ")
+    print(f"Sent Emails: {Sent_count}")
+    print("   ")
+    print(f"Received Emails: {Inbox_count}")
+    print("   ")
+    print(f"Read Emails: {Read_count}")
+    print("   ")
+    print(f"Unread Emails: {Unread_count}")
+    print("   ")
+    print("=====================================")

@@ -1,3 +1,6 @@
+from tkinter import messagebox
+
+
 def R_U():
     name = input("Enter your name : ").strip()
     password = input("Enter your password : ").strip()
@@ -56,4 +59,48 @@ def L():
                 return
                                  
 
+def loui(email, password):
+    
+    
+            with open("users detail.txt", "r") as file:
+                users = file.readlines()
+    
+            found = False
+            for user in users:
+                user_details = user.strip().split(",")
+                if len(user_details) == 3:
+                    # name, password, email = user_details
+                    name, upassword, uemail = user_details
+                    if email == uemail and password == upassword:
+                        found = True
+                        return uemail
+            else:
+                 return None
+
+def Regu(name, password, email):
+
+    
+        try:
+            with open("users detail.txt", "r") as file:
+                users = file.readlines()
+        except FileNotFoundError:
+            users = []
+    
+        for user in users:
+            user_details = user.strip().split(",")
+            if len(user_details) == 3:
+                _, _, uemail = user_details
+                if email == uemail:
+                    messagebox.showinfo(
+                        "Invalid Email",
+                        "Email already exist , try different email !"
+                    )
+                    return 
+        else:
+                    with open("users detail.txt", "a") as file:
+                        file.write(f"{name},{password},{email}\n")
+                        messagebox.showinfo(
+                                    "Registration successful!",
+                                    " You can now log in with your credentials"
+                                )
         
